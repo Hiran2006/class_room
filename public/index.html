@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraLearn | One-to-One Online Tuition</title>
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Jitsi Meet External Iframe API -->
+    <script src="https://meet.jit.si/external_api.js"></script>
+</head>
+<body>
+    <!-- Background Gradients for Depth -->
+    <div class="bg-gradient-orb orb-1"></div>
+    <div class="bg-gradient-orb orb-2"></div>
+    <div class="bg-gradient-orb orb-3"></div>
+
+    <!-- Notification Toast System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="app-container">
+
+        <!-- ================= AUTH VIEW ================= -->
+        <section id="auth-view" class="view-section active">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <div class="logo">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <span>AuraLearn</span>
+                    </div>
+                    <h1>Empowering 1-to-1 Learning</h1>
+                    <p class="subtitle">Experience high-quality interactive video classes</p>
+                </div>
+
+                <!-- Tabs to switch login/register -->
+                <div class="auth-tabs">
+                    <button id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+                    <button id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    <div class="form-group">
+                        <label for="auth-username">Username</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text" id="auth-username" required placeholder="Enter username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auth-password">Password</label>
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="auth-password" required placeholder="Enter password">
+                        </div>
+                    </div>
+
+                    <!-- Role Selection (Visible during registration) -->
+                    <div id="role-group" class="form-group hidden">
+                        <label>Account Role</label>
+                        <div class="role-selector">
+                            <label class="role-option active">
+                                <input type="radio" name="auth-role" value="student" checked onchange="updateRoleUI()">
+                                <i class="fa-solid fa-user-graduate"></i>
+                                <span>Student</span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="auth-role" value="teacher" onchange="updateRoleUI()">
+                                <i class="fa-solid fa-chalkboard-teacher"></i>
+                                <span>Teacher</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">
+                        <span>Sign In</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <div id="auth-error" class="auth-error-alert hidden">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="auth-error-msg">Error details here</span>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= DASHBOARD VIEW ================= -->
+        <section id="dashboard-view" class="view-section hidden">
+            <!-- Navigation Header -->
+            <header class="dashboard-header">
+                <div class="logo">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>AuraLearn</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span id="user-display-name">Loading...</span>
+                        <span id="user-display-role" class="badge">Student</span>
+                    </div>
+                    <button class="btn btn-icon btn-logout" onclick="handleLogout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Body -->
+            <div class="dashboard-body">
+                <!-- Top Row: Summary Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fa-regular fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Total Classes</h3>
+                            <p id="stat-total">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fa-regular fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Scheduled</h3>
+                            <p id="stat-pending">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>Completed</h3>
+                            <p id="stat-completed">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Columns Layout -->
+                <div class="dashboard-grid">
+                    <!-- Left: Upcoming Classes List -->
+                    <div class="dashboard-panel classes-panel">
+                        <div class="panel-header">
+                            <h2>Your Upcoming Classes</h2>
+                            <button class="btn btn-secondary btn-small" onclick="loadClasses()">
+                                <i class="fa-solid fa-arrows-rotate"></i> Refresh
+                            </button>
+                        </div>
+                        <div id="classes-list-container" class="classes-list">
+                            <!-- Classes will be dynamically loaded here -->
+                            <div class="loading-state">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                <p>Fetching scheduled classes...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Schedule Form (TEACHER ONLY) -->
+                    <div id="teacher-scheduler-panel" class="dashboard-panel schedule-panel hidden">
+                        <div class="panel-header">
+                            <h2>Schedule a New Class</h2>
+                        </div>
+                        <form id="schedule-form" onsubmit="handleScheduleSubmit(event)">
+                            <div class="form-group">
+                                <label for="class-title">Topic / Subject Title</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-book-open"></i>
+                                    <input type="text" id="class-title" required placeholder="e.g. Calculus Introduction">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="class-student">Select Student</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-solid fa-user-graduate"></i>
+                                    <select id="class-student" required>
+                                        <option value="" disabled selected>Choose a student...</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="class-time">Date & Time</label>
+                                <div class="input-wrapper">
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <input type="datetime-local" id="class-time" required onclick="this.showPicker()">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fa-solid fa-calendar-plus"></i>
+                                <span>Schedule Class</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right: Student Helper Card (STUDENT ONLY) -->
+                    <div id="student-helper-panel" class="dashboard-panel helper-panel">
+                        <div class="helper-content">
+                            <img src="https://img.icons8.com/bubbles/200/000000/learning.png" alt="Learning illustration" class="helper-img">
+                            <h3>Welcome to your Virtual Classroom!</h3>
+                            <p>Here you can view all scheduled lessons. Once your teacher initiates the class, click the "Join Session" button to enter the real-time audio and video classroom.</p>
+                            <div class="tip-box">
+                                <i class="fa-solid fa-lightbulb text-warning"></i>
+                                <span>Tip: Connect your webcam and headset before joining the class.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ================= CLASSROOM VIEW ================= -->
+        <section id="classroom-view" class="view-section hidden">
+            <div class="classroom-container">
+                <!-- Classroom Top Bar -->
+                <div class="classroom-header">
+                    <div class="class-info">
+                        <h2 id="room-class-title">Algebra Session</h2>
+                        <div class="participant-indicators">
+                            <span id="room-teacher-name" class="participant-tag teacher-tag">
+                                <i class="fa-solid fa-chalkboard-teacher"></i> Teacher: -
+                            </span>
+                            <span id="room-student-name" class="participant-tag student-tag">
+                                <i class="fa-solid fa-user-graduate"></i> Student: -
+                            </span>
+                        </div>
+                    </div>
+                    <div class="classroom-actions-bar">
+                        <button class="btn btn-danger btn-small" onclick="confirmLeaveClass()">
+                            <i class="fa-solid fa-arrow-left"></i> Exit Classroom
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Jitsi Video Iframe Container -->
+                <div id="jitsi-meet-container" class="jitsi-video-container"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Socket.io client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Frontend JS files -->
+    <script src="js/socket.js"></script>
+    <script src="js/webrtc.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
